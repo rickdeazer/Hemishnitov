@@ -4,14 +4,19 @@ import dotenv from "dotenv"
 dotenv.config()
 
 
-const connectionDb = async ()=>{
+mongoose.set("bufferCommands", false);
 
+const connectionDb = async ()=>{
+    if (!process.env.DATABASE_URL) {
+        console.warn("DATABASE_URL not set — running without MongoDB connection");
+        return;
+    }
     try {
-        await mongoose.connect(process.env.DATABASE_URL)
-        console.log("Database connected")
+        await mongoose.connect(process.env.DATABASE_URL);
+        console.log("Database connected");
         startFeedScoreCron(); 
     } catch (error) {
-        console.log(error)
+        console.warn("MongoDB not connected — some features may not work:", error.message);
     }
 }
 export default connectionDb;

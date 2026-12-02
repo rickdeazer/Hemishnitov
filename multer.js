@@ -5,11 +5,18 @@ import multer from "multer";
 import fs from "fs";
 import ImageKit from "imagekit";
 
-export const imagekit = new ImageKit({
-  publicKey: process.env.publicKey,
-  privateKey: process.env.privateKey,
-  urlEndpoint: process.env.urlEndpoint,
-});
+export const imagekit =
+  process.env.publicKey && process.env.privateKey && process.env.urlEndpoint
+    ? new ImageKit({
+        publicKey: process.env.publicKey,
+        privateKey: process.env.privateKey,
+        urlEndpoint: process.env.urlEndpoint,
+      })
+    : {
+        upload: async () => {
+          throw new Error("ImageKit is not configured (missing publicKey/privateKey/urlEndpoint)");
+        },
+      };
 const ensureDir = (dir) => {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 };

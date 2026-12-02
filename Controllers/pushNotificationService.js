@@ -1,10 +1,20 @@
 import admin from 'firebase-admin';
 // import serviceAccount from '../config/firebase-auth.json' with { type: 'json' };
-const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-if (!admin.apps.length) {
-    admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount)
-    });
+let firebaseReady = false;
+try {
+    if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+        const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+        if (!admin.apps.length) {
+            admin.initializeApp({
+                credential: admin.credential.cert(serviceAccount)
+            });
+        }
+        firebaseReady = true;
+    } else {
+        console.warn("FIREBASE_SERVICE_ACCOUNT not set — push notifications disabled");
+    }
+} catch (err) {
+    console.warn("Invalid FIREBASE_SERVICE_ACCOUNT — push notifications disabled:", err.message);
 }
 
 /**
@@ -20,6 +30,9 @@ if (!admin.apps.length) {
  * @param {string|string[]} [images=[]] - Single image URL string OR array of image URL strings
  */
 async function sendPushNotification(type, deviceToken, title, message, redirectUrl = "", isHeadsUp = false, images = []) {
+    if (!firebaseReady) {
+        return false;
+    }
     if (!deviceToken || !title || !message) {
         console.error("sendPushNotification: Missing required parameters.");
         return false;
